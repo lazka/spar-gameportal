@@ -59,16 +59,17 @@ class QuizApp {
         {
           id: 6,
           question:
-            "Zuletzt geht es um einen konkreten Platz,\nwo liegt verborgen des Rätsels Schatz?\nBei der Schokolade findet ihr ihn dort,\nan diesem ÜBER den BLICKEN liegenden Ort.",
-          type: "string",
-          validAnswers: ["oberlager"],
-          successMessage: "Richtig! Quiz abgeschlossen!",
+            "Zuletzt geht es zu einem konkreten Platz,\nwo liegt verborgen des Rätsels Schatz?\nBei den Süßigkeiten findet ihr ihn dort,\nan diesem ÜBER den BLICKEN liegenden Ort.",
+          type: "multiple",
+          choices: ["Gefunden", "Nicht gefunden"],
+          correctAnswer: 0,
+          successMessage: "Sehr gut! Was befindet sich wohl in der Truhe?",
           errorMessage:
-            "Tja, das war wohl ein VERSEHEN,\nund hoffentlich wird's nicht nochmal geschehen.",
+            "Hebt eure Köpfe und schaut nach oben,\ndenn dort ist die Truhe gut aufgehoben."
         },
       ],
       congratulationsMessage:
-        "Nun wirklich das Ende der ganzen Zahlen,\num des Schatzes Inhalt zu erfahren.\nWenn ihr aufgepasst habt auf meine Worte,\nwisst ihr jetzt auch die <b>Anzahl der SPAR-Standorte</b>.\n(Steiermark und südl. Burgenland)",
+        "Um das Schloss zu knacken war aufpassen wichtig.\nDenkt ein bisschen nach, dann macht ihr es richtig.\nDie Anzahl der SPAR Standorte in der Steiermark und dem Südburgendland\nhaben wir bereits zweimal genannt.",
       adminPassword: "admin123",
     };
 
@@ -108,7 +109,7 @@ class QuizApp {
   }
 
   resetQuizState() {
-    this.currentQuestionIndex = 0;
+    this.currentQuestionIndex = 5;
     this.wrongAnswerCount = 0;
     this.isQuizActive = false;
   }
@@ -203,10 +204,26 @@ class QuizApp {
   }
 
   submitAnswer() {
-    const answer = document.getElementById("answerInput").value.trim();
     const question = this.config.questions[this.currentQuestionIndex];
+    let answer;
 
-    if (!answer) {
+    if (question.type === "multiple") {
+      const selectedOption = document.querySelector('input[name="answer"]:checked');
+      if (!selectedOption) {
+        this.showFeedback("Bitte wählen Sie eine Antwort aus.", "error");
+        return;
+      }
+      answer = parseInt(selectedOption.value);
+    } else {
+      const input = document.getElementById("answerInput");
+      if (!input) {
+        this.showFeedback("Eingabefeld nicht gefunden.", "error");
+        return;
+      }
+      answer = input.value.trim();
+    }
+
+    if (question.type !== "multiple" && !answer) {
       this.showFeedback("Bitte geben Sie eine Antwort ein.", "error");
       return;
     }
@@ -216,13 +233,17 @@ class QuizApp {
     if (isCorrect) {
       this.showFeedback(question.successMessage, "success");
       this.hideButtons();
-      document.getElementById("answerInput").disabled = true;
+      if (question.type === "multiple") {
+        document.querySelectorAll('input[name="answer"]').forEach(input => input.disabled = true);
+      } else {
+        document.getElementById("answerInput").disabled = true;
+      }
 
       if (this.currentQuestionIndex < this.config.questions.length - 1) {
         document.getElementById("nextBtn").classList.remove("hidden");
       } else {
         // Quiz completed - show completion immediately
-        document.getElementById("nextBtn").innerHTML = "Quiz abschließen";
+        document.getElementById("nextBtn").innerHTML = "Schatztruhe öffnen";
         document.getElementById("nextBtn").classList.remove("hidden");
         document.getElementById("nextBtn").onclick = () => this.completeQuiz();
       }
@@ -231,15 +252,28 @@ class QuizApp {
       this.updateUI();
       this.showFeedback(question.errorMessage, "error");
       this.hideButtons();
-      document.getElementById("answerInput").disabled = true;
+      if (question.type === "multiple") {
+        document.querySelectorAll('input[name="answer"]').forEach(input => input.disabled = true);
+      } else {
+        document.getElementById("answerInput").disabled = true;
+      }
       document.getElementById("tryAgainBtn").classList.remove("hidden");
     }
   }
 
   tryAgain() {
-    const input = document.getElementById("answerInput");
-    input.value = "";
-    input.disabled = false;
+    const question = this.config.questions[this.currentQuestionIndex];
+
+    if (question.type === "multiple") {
+      document.querySelectorAll('input[name="answer"]').forEach(input => {
+        input.checked = false;
+        input.disabled = false;
+      });
+    } else {
+      const input = document.getElementById("answerInput");
+      input.value = "";
+      input.disabled = false;
+    }
 
     // Reset all button states
     this.hideButtons();
@@ -263,14 +297,34 @@ class QuizApp {
       this.config.questions.length;
 
     // Setup input field
-    const input = document.getElementById("answerInput");
-    input.value = "";
-    input.disabled = false;
+    const inputContainer = document.querySelector(".input-container");
 
-    if (question.type === "number" || question.type === "range") {
-      input.setAttribute("inputmode", "decimal");
+    if (question.type === "multiple") {
+      // Create multiple choice options
+      inputContainer.innerHTML = `
+        <div id="multipleChoice">
+          ${question.choices.map((choice, index) => `
+           <label class="choice-option">
+              <input type="radio" name="answer" value="${index}">
+              <span>${choice}</span>
+            </label>
+          `).join('')}
+        </div>
+      `;
     } else {
-      input.setAttribute("inputmode", "text");
+      inputContainer.innerHTML = '<input type="text" id="answerInput" placeholder="Ihre Antwort eingeben...">';
+
+      const input = document.getElementById("answerInput");
+      input.value = "";
+      input.disabled = false;
+
+      if (question.type === "number" || question.type === "range") {
+        input.type = "text";
+        input.setAttribute("inputmode", "decimal");
+      } else {
+        input.type = "text";
+        input.setAttribute("inputmode", "text");
+      }
     }
 
     // Reset UI state completely
@@ -288,6 +342,8 @@ class QuizApp {
 
   validateAnswer(answer, question) {
     switch (question.type) {
+      case "multiple":
+        return answer === question.correctAnswer;
       case "string":
         const stringResult = question.validAnswers.some(
           (valid) => valid.toLowerCase() === answer.toLowerCase()
@@ -313,20 +369,6 @@ class QuizApp {
         console.log("Unknown question type");
         return false;
     }
-  }
-
-  tryAgain() {
-    const input = document.getElementById("answerInput");
-    input.value = "";
-    input.disabled = false;
-    input.focus();
-
-    // Reset all button states
-    this.hideButtons();
-    document.getElementById("submitBtn").classList.remove("hidden");
-
-    // Hide feedback
-    document.getElementById("feedback").classList.add("hidden");
   }
 
   nextQuestion() {
@@ -440,12 +482,21 @@ class QuizApp {
                     <option value="range" ${
                       question.type === "range" ? "selected" : ""
                     }>Bereich</option>
+                    <option value="multiple" ${
+                      question.type === "multiple" ? "selected" : ""
+                    }>Multiple Choice</option>
                 </select>
             </div>
             <div class="form-group answers-group" id="answers-${index}">
-                <label>Gültige Antworten:</label>
+                <label>${question.type === 'multiple' ? 'Antwortmöglichkeiten:' : 'Gültige Antworten:'}</label>
                 <div class="answers-list" id="answers-list-${index}"></div>
                 <button type="button" class="btn add-answer-btn" onclick="quiz.addAnswer(${index})">Antwort hinzufügen</button>
+                ${question.type === 'multiple' ? `
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Richtige Antwort (Index, beginnt bei 0):</label>
+                    <input type="number" id="correct-answer-${index}" value="${question.correctAnswer || 0}" min="0">
+                </div>
+                ` : ''}
             </div>
             <div class="form-group range-group" id="range-${index}" style="display: ${
       question.type === "range" ? "block" : "none"
@@ -476,18 +527,39 @@ class QuizApp {
     setTimeout(() => {
       const typeSelect = div.querySelector(`#type-${index}`);
       if (typeSelect) {
-        typeSelect.addEventListener("change", () => {
-          const answersGroup = div.querySelector(`#answers-${index}`);
-          const rangeGroup = div.querySelector(`#range-${index}`);
+            typeSelect.addEventListener("change", () => {
+            const answersGroup = div.querySelector(`#answers-${index}`);
+            const rangeGroup = div.querySelector(`#range-${index}`);
+            const label = answersGroup.querySelector('label');
+            
+            // Remove existing correct answer input if it exists
+            const existingCorrectAnswer = answersGroup.querySelector(`#correct-answer-${index}`);
+            if (existingCorrectAnswer) {
+                existingCorrectAnswer.parentElement.remove();
+            }
 
-          if (typeSelect.value === "range") {
-            answersGroup.style.display = "none";
-            rangeGroup.style.display = "block";
-          } else {
-            answersGroup.style.display = "block";
-            rangeGroup.style.display = "none";
-          }
-        });
+            if (typeSelect.value === "range") {
+                answersGroup.style.display = "none";
+                rangeGroup.style.display = "block";
+            } else if (typeSelect.value === "multiple") {
+                answersGroup.style.display = "block";
+                rangeGroup.style.display = "none";
+                label.textContent = "Antwortmöglichkeiten:";
+                
+                // Add correct answer input
+                const correctAnswerHTML = `
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Richtige Antwort (Index, beginnt bei 0):</label>
+                    <input type="number" id="correct-answer-${index}" value="0" min="0">
+                </div>
+                `;
+                answersGroup.insertAdjacentHTML('beforeend', correctAnswerHTML);
+            } else {
+                answersGroup.style.display = "block";
+                rangeGroup.style.display = "none";
+                label.textContent = "Gültige Antworten:";
+            }
+            });
       }
     }, 0);
 
@@ -505,8 +577,9 @@ class QuizApp {
 
     container.innerHTML = "";
 
-    if (question.validAnswers && question.validAnswers.length > 0) {
-      question.validAnswers.forEach((answer, answerIndex) => {
+    const answers = question.type === 'multiple' ? question.choices : question.validAnswers;
+    if (answers && answers.length > 0) {
+      answers.forEach((answer, answerIndex) => {
         this.createAnswerInput(questionIndex, answerIndex, answer);
       });
     } else {
@@ -587,6 +660,21 @@ class QuizApp {
             max: parseFloat(maxValue) || 0,
           };
           delete question.validAnswers;
+          delete question.choices;
+          delete question.correctAnswer;
+        } else if (question.type === "multiple") {
+          const answerInputs = document.querySelectorAll(
+            `#answers-list-${index} input`
+          );
+          question.choices = Array.from(answerInputs)
+            .map((input) => input.value.trim())
+           .filter(value => value !== "");
+          
+          const correctAnswerInput = document.getElementById(`correct-answer-${index}`);
+          question.correctAnswer = parseInt(correctAnswerInput.value) || 0;
+          
+          delete question.validAnswers;
+          delete question.range;
         } else {
           const answerInputs = document.querySelectorAll(
             `#answers-list-${index} input`
@@ -608,6 +696,8 @@ class QuizApp {
             );
 
           delete question.range;
+          delete question.choices;
+          delete question.correctAnswer;
         }
       });
 

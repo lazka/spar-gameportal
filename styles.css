@@ -582,11 +582,75 @@ select:focus {
 }
 
 .spar-tanne {
-  max-width: 25vw;
-  max-height: 20vh;
+  max-width: min(300px, 100%);
   margin: auto;
 }
 
 #congratsMessage {
     width: 100%;
+}
+
+/* Simple custom radio buttons */
+.choice-option {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.9);
+    margin: 10px 0;
+    padding: 15px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255,255,255,0.5);
+    user-select: none;
+    font-size: 1.1rem;
+}
+
+.choice-option:hover {
+    background: rgba(255,255,255,1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.choice-option input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    margin-right: 15px;
+    appearance: none;
+    border: 2px solid #ddd;
+    border-radius: 50%;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.choice-option input[type="radio"]:checked {
+    background: #4CAF50;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76,175,80,0.2);
+}
+
+.choice-option input[type="radio"]:checked::after {
+    content: '✓';
+    display: block;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 16px;
+}
+
+.choice-option:has(input[type="radio"]:checked) {
+    border-color: #4CAF50;
+    background: rgba(76,175,80,0.1);
+}
+
+.choice-option input[type="radio"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.choice-option:has(input[type="radio"]:disabled) {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
