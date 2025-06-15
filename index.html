@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPAR Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen" class="screen">
+        <div class="container">
+            <img src="spar_logo.png" alt="SPAR" class="spar-logo">
+            <p>Willkommen zum interaktiven Quiz!</p>
+            <button id="startQuizBtn" class="btn btn-primary">Quiz starten</button>
+            <button id="adminBtn" class="btn btn-secondary">Admin</button>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="screen hidden">
+        <div class="container">
+            <div class="question-container">
+                <h2 id="questionText"></h2>
+                <div class="input-container">
+                    <input type="text" id="answerInput" placeholder="Ihre Antwort eingeben...">
+                </div>
+                <div class="button-container">
+                    <button id="submitBtn" class="btn btn-primary">Antwort prüfen</button>
+                    <button id="tryAgainBtn" class="btn btn-secondary hidden">Nochmal versuchen</button>
+                    <button id="nextBtn" class="btn btn-success hidden">Nächste Frage</button>
+                </div>
+                <div id="feedback" class="feedback hidden"></div>
+            </div>
+            <div class="quiz-header">
+                <div class="wrong-counter">Falsche Antworten: <span id="wrongCount">0</span></div>
+                <div class="question-progress">Frage <span id="currentQuestion">1</span> von <span id="totalQuestions">6</span></div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Final Screen -->
+    <div id="finalScreen" class="screen hidden">
+        <div class="container">
+            
+            <h1><img src="spar_tanne.png" alt="SPAR" class="spar-tanne"><br>Fast geschafft!</h1>
+            <div id="finalMessage"></div>
+            <div class="final-score">
+                <p><span id="finalWrongCount">0</span> falschen Antworten</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Screen -->
+    <div id="adminScreen" class="screen hidden">
+        <div class="container">
+            <h1>Admin Panel</h1>
+            <div class="admin-nav">
+                <button id="backToQuizBtn" class="btn btn-secondary">Zurück zum Quiz</button>
+                <button id="resetConfigBtn" class="btn btn-secondary">Konfiguration zurücksetzen</button>
+                <button id="saveConfigBtn" class="btn btn-success">Konfiguration speichern</button>
+            </div>
+            
+            <div class="admin-content">
+                <div class="section">
+                    <h3>Abschlussnachricht</h3>
+                    <textarea id="congratsMessage" rows="20" placeholder="Gratulationstext..."></textarea>
+                </div>
+                
+                <div class="section">
+                    <h3>Fragen bearbeiten</h3>
+                    <div id="questionsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Admin-Zugang</h3>
+            <input type="password" id="passwordInput" placeholder="Passwort eingeben">
+            <div class="modal-buttons">
+                <button id="passwordSubmit" class="btn btn-primary">Bestätigen</button>
+                <button id="passwordCancel" class="btn btn-secondary">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Bestätigung</h3>
+            <p id="confirmMessage">Sind Sie sicher?</p>
+            <div class="modal-buttons">
+                <button id="confirmYes" class="btn btn-primary">Ja</button>
+                <button id="confirmNo" class="btn btn-secondary">Nein</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
