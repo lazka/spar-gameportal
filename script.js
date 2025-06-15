@@ -109,7 +109,7 @@ class QuizApp {
   }
 
   resetQuizState() {
-    this.currentQuestionIndex = 5;
+    this.currentQuestionIndex = 0;
     this.wrongAnswerCount = 0;
     this.isQuizActive = false;
   }
