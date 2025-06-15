@@ -5,6 +5,7 @@ class QuizApp {
     this.isQuizActive = false;
 
     this.defaultConfig = {
+      version: "2025-06-15",
       questions: [
         {
           id: 1,
@@ -87,7 +88,15 @@ class QuizApp {
     const savedConfig = localStorage.getItem("quizConfig");
     if (savedConfig) {
       try {
-        this.config = JSON.parse(savedConfig);
+        const loadedConfig = JSON.parse(savedConfig);
+        // Check version compatibility
+        if (!loadedConfig.version || loadedConfig.version !== this.defaultConfig.version) {
+            alert(`Die gespeicherte Konfiguration ist veraltet (Version: ${loadedConfig.version || 'unbekannt'}, benötigt: ${this.defaultConfig.version}). Die Konfiguration wird zurückgesetzt.`);
+            this.deleteConfig();
+            this.config = { ...this.defaultConfig };
+        } else {
+            this.config = loadedConfig;
+        }
       } catch (e) {
         console.error("Error loading config:", e);
         this.config = { ...this.defaultConfig };
