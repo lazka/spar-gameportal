@@ -101,6 +101,12 @@ p {
     margin-bottom: 3rem;
 }
 
+.games-link {
+    align-self: center;
+    margin-top: 1rem;
+    color: #c41e23;
+}
+
 /* Buttons */
 .btn {
     font-family: 'Lato', sans-serif;
